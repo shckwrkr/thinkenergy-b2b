@@ -10,9 +10,9 @@
   --navy-200: #a8b6cd;
 }
 
-/* Prevent floating widget from obscuring footer bottom-right text */
+/* Prevent floating widget (FAB + pill) from obscuring footer bottom-right text */
 footer.footer {
-  padding-bottom: 92px !important;
+  padding-bottom: 144px !important;
 }
 
 /* Hide floating widget while mobile drawer is open */
