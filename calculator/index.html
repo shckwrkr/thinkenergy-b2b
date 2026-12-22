@@ -121,7 +121,7 @@
 
     .control-group { margin-bottom: 24px; }
     .control-label { display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--navy-800); margin-bottom: 8px; }
-    .control-val-badge { font-family: var(--font-mono); font-size: 14px; color: var(--navy-700); background: var(--navy-50); padding: 2px 8px; border-radius: 4px; }
+    .control-val-badge { font-family: var(--font-mono); font-size: 13.5px; color: var(--navy-700); background: var(--navy-50); padding: 2px 8px; border-radius: 4px; white-space: nowrap; flex-shrink: 0; }
 
     .range-slider { width: 100%; height: 8px; border-radius: 4px; outline: none; -webkit-appearance: none; background: var(--neutral-200); cursor: pointer; margin-bottom: 10px; }
     .range-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%; background: var(--lime-500); border: 3px solid var(--navy-800); cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
@@ -492,7 +492,7 @@
               <div class="result-card-delta delta-plus" id="deltaDecade">+3 000 ₴ (+0.79%)</div>
             </div>
             <div style="margin-top: 16px; font-size: 12px; color: var(--navy-700); border-top: 1px solid var(--lime-200); padding-top: 10px; font-weight: 600;">
-              В середньому 67% суми залишається у вашому обороті протягом місяця.
+              В середньому <span id="decadeTurnoverPct">67%</span> суми залишається у вашому обороті протягом місяця.
             </div>
           </div>
 
@@ -605,7 +605,7 @@
             <div class="benefit-metric">
               <div class="metric-label">Ставка беззбитковості кредиту</div>
               <div class="metric-value tabular-nums" id="breakevenRate">14.4%</div>
-              <div class="metric-sub">Якщо кредит дорожчий за 14.4%, відстрочка 100% вигідніша за передоплату</div>
+              <div class="metric-sub">Якщо кредит дорожчий за <span id="breakevenRateSub">14.4%</span>, відстрочка 100% вигідніша за передоплату</div>
             </div>
           </div>
         </div>
@@ -654,7 +654,7 @@
             </div>
             <div class="form-field">
               <label for="fPhone">Контактний телефон *</label>
-              <input type="tel" id="fPhone" required placeholder="+380 XX XXX XX XX">
+              <input type="tel" id="fPhone" required pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" placeholder="+380 XX XXX XX XX">
             </div>
             <div class="form-field">
               <label for="fName">Ім'я та посада</label>
@@ -726,9 +726,7 @@
     <div class="container">
       <div class="footer-grid">
         <div>
-          <div style="font-family: var(--font-display); font-size: 20px; font-weight: 800; color: #fff; margin-bottom: 12px;">
-            THINK ENERGY
-          </div>
+          <img src="../assets/logo/think-energy-white.svg" alt="СІНК ЕНЕРДЖІ" style="height: 32px; width: auto; margin-bottom: 14px; display: block;">
           <p style="font-size: 13.5px; line-height: 1.6; color: var(--navy-200); margin-bottom: 16px;">
             ТОВ «СІНК ЕНЕРДЖІ» — незалежний ліцензований постачальник природного газу та електричної енергії для непобутових споживачів по всій території України.
           </p>
@@ -789,10 +787,10 @@
   </footer>
 
   <!-- Native Modal Dialog for Lead Submission -->
-  <dialog id="leadModal" class="modal-dialog">
+  <dialog id="leadModal" class="modal-dialog" aria-labelledby="calcModalTitle">
     <div class="modal-content">
-      <button type="button" class="modal-close-btn" onclick="document.getElementById('leadModal').close()">&times;</button>
-      <h3 style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Комерційна пропозиція</h3>
+      <button type="button" class="modal-close-btn modal-close" aria-label="Закрити вікно" onclick="document.getElementById('leadModal').close()">&times;</button>
+      <h3 id="calcModalTitle" style="font-size: 20px; font-weight: 700; margin-bottom: 6px;">Комерційна пропозиція</h3>
       <p style="font-size: 13px; color: var(--neutral-600); margin-bottom: 18px;" id="modalSummaryText">
         Розрахунок для обсягу 15 000 м³. Трейдер зв'яжеться з вами протягом 15 хвилин.
       </p>
@@ -805,7 +803,7 @@
           </div>
           <div>
             <label for="mPhone" style="font-size: 12.5px; font-weight: 700;">Телефон контактної особи *</label>
-            <input type="tel" id="mPhone" required style="width: 100%; padding: 10px; border: 1px solid var(--neutral-200); border-radius: 6px;" placeholder="+380 XX XXX XX XX">
+            <input type="tel" id="mPhone" required pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" style="width: 100%; padding: 10px; border: 1px solid var(--neutral-200); border-radius: 6px;" placeholder="+380 XX XXX XX XX">
           </div>
           <div>
             <label for="mName" style="font-size: 12.5px; font-weight: 700;">Ім'я</label>
@@ -950,19 +948,23 @@
     }
 
     function updateVolumeFromSlider(val) {
-      currentVolume = parseFloat(val);
+      currentVolume = Math.max(0, parseFloat(val) || 0);
       document.getElementById('volumeInput').value = currentVolume;
       recalc();
     }
 
     function updateVolumeFromInput(val) {
-      currentVolume = parseFloat(val) || 0;
+      const parsed = parseFloat(val);
+      currentVolume = isNaN(parsed) ? 0 : Math.max(0, parsed);
+      if (parsed < 0) {
+        document.getElementById('volumeInput').value = 0;
+      }
       document.getElementById('volumeSlider').value = currentVolume;
       recalc();
     }
 
     function updateRate(val) {
-      interestRate = parseFloat(val) / 100;
+      interestRate = Math.max(0, parseFloat(val) || 0) / 100;
       document.getElementById('rateDisplay').textContent = val + '%';
       document.getElementById('rateSpan').textContent = val;
       recalc();
@@ -973,9 +975,10 @@
     }
 
     function recalc() {
-      const pPrepay = parseFloat(document.getElementById('pricePrepay').value) || 0;
-      const pDecade = parseFloat(document.getElementById('priceDecade').value) || 0;
-      const pFact = parseFloat(document.getElementById('priceFact').value) || 0;
+      currentVolume = Math.max(0, Number(currentVolume) || 0);
+      const pPrepay = Math.max(0, parseFloat(document.getElementById('pricePrepay').value) || 0);
+      const pDecade = Math.max(0, parseFloat(document.getElementById('priceDecade').value) || 0);
+      const pFact = Math.max(0, parseFloat(document.getElementById('priceFact').value) || 0);
       const withCapacity = currentResource === 'gas' && document.getElementById('capacityAccessToggle').checked;
 
       const cfg = currentResource === 'gas' ? gasDefaults : powerDefaults;
@@ -1026,7 +1029,12 @@
       document.getElementById('benefitFact').textContent = fmtMoney(benefitFc);
       document.getElementById('netDecade').textContent = (netDec >= 0 ? '+' : '') + fmtMoney(netDec);
       document.getElementById('netFact').textContent = (netFc >= 0 ? '+' : '') + fmtMoney(netFc);
-      document.getElementById('breakevenRate').textContent = beRateDec.toFixed(1) + '%';
+      const beRateText = beRateDec.toFixed(1) + '%';
+      document.getElementById('breakevenRate').textContent = beRateText;
+      const beSubEl = document.getElementById('breakevenRateSub');
+      if (beSubEl) beSubEl.textContent = beRateText;
+      const turnEl = document.getElementById('decadeTurnoverPct');
+      if (turnEl) turnEl.textContent = currentResource === 'gas' ? '67%' : '70%';
 
       // Rebuild Schedule Table
       renderScheduleTable(totalPrepay, totalDecade, totalFact, cfg);
@@ -1104,15 +1112,19 @@
     }
 
     function handleModalSubmit(e) {
+      if (typeof window.teHandleLeadSubmit === 'function') {
+        return window.teHandleLeadSubmit(e, { redirectUrl: '../dyakuiemo/index.html' });
+      }
       e.preventDefault();
       const modal = document.getElementById('leadModal');
-      if (modal && typeof modal.close === 'function') {
-        modal.close();
-      }
+      if (modal && typeof modal.close === 'function') modal.close();
       window.location.href = '../dyakuiemo/index.html';
     }
 
     function handleCalcFormSubmit(e) {
+      if (typeof window.teHandleLeadSubmit === 'function') {
+        return window.teHandleLeadSubmit(e, { redirectUrl: '../dyakuiemo/index.html' });
+      }
       e.preventDefault();
       window.location.href = '../dyakuiemo/index.html';
     }

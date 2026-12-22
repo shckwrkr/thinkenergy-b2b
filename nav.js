@@ -14,6 +14,7 @@ function initMobileNav() {
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
+    document.body.classList.add('mobile-nav-open');
     if (closeBtn) {
       setTimeout(function() {
         closeBtn.focus();
@@ -28,6 +29,7 @@ function initMobileNav() {
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
+    document.body.classList.remove('mobile-nav-open');
     if (restoreFocus && window.innerWidth < 768) {
       try {
         toggle.focus();
@@ -114,3 +116,68 @@ if (document.readyState === 'loading') {
 } else {
   initMobileNav();
 }
+
+/**
+ * Shared Ukrainian phone validation, inline form feedback, and non-blocking toast.
+ */
+window.teValidatePhone = function(raw) {
+  if (!raw || typeof raw !== 'string') return false;
+  if (/[a-zA-Zа-яА-ЯіїєґІЇЄҐ]/.test(raw)) return false;
+  const digits = raw.replace(/\D/g, '');
+  if (digits.length === 12 && digits.startsWith('380')) return true;
+  if (digits.length === 10 && digits.startsWith('0')) return true;
+  return false;
+};
+
+window.teShowToast = function(message, durationMs) {
+  let toast = document.getElementById('teGlobalToast');
+  if (!toast) {
+    toast = document.createElement('div');
+    toast.id = 'teGlobalToast';
+    toast.className = 'te-toast';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+    document.body.appendChild(toast);
+  }
+  toast.textContent = message;
+  toast.classList.add('is-visible');
+  clearTimeout(window._teToastTimer);
+  window._teToastTimer = setTimeout(function() {
+    toast.classList.remove('is-visible');
+  }, durationMs || 4200);
+};
+
+window.teHandleLeadSubmit = function(e, options) {
+  e.preventDefault();
+  const form = e.target;
+  const opts = options || {};
+  const oldErr = form.querySelector('.te-form-error');
+  if (oldErr) oldErr.remove();
+
+  const phoneInput = form.querySelector('input[type="tel"], input[name="phone"]');
+  if (phoneInput && !window.teValidatePhone(phoneInput.value.trim())) {
+    const err = document.createElement('div');
+    err.className = 'te-form-error';
+    err.setAttribute('role', 'alert');
+    err.textContent = 'Введіть коректний український номер телефону (наприклад, +380 77 888 80 98 або 077 888 80 98).';
+    phoneInput.insertAdjacentElement('afterend', err);
+    phoneInput.focus();
+    return false;
+  }
+
+  const dlg = form.closest('dialog');
+  if (opts.redirectUrl) {
+    if (dlg && typeof dlg.close === 'function') dlg.close();
+    window.location.href = opts.redirectUrl;
+    return true;
+  }
+
+  form.reset();
+  if (dlg && typeof dlg.close === 'function') {
+    dlg.close();
+  } else if (dlg) {
+    dlg.removeAttribute('open');
+  }
+  window.teShowToast(opts.successMessage || 'Дякуємо! Заявку прийнято. Трейдер Think Energy зв’яжеться з вами протягом 15 хвилин.');
+  return true;
+};

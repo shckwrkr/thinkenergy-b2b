@@ -362,12 +362,12 @@
           </tr>
           <tr>
             <td><strong>Безпека постачання</strong></td>
-            <td>Оператор системи автоматично отримує припис на відключення.</td>
+            <td><span class="tag-bad">Ризик відключення</span> Оператор системи автоматично отримує припис на пломбування.</td>
             <td><span class="tag-good">Гарантія безперервності</span> Супровід переходу без зупинки технологічних процесів.</td>
           </tr>
           <tr>
             <td><strong>Комунікація та сервіс</strong></td>
-            <td>Черги, гарячі лінії, формальні відписки державної структури.</td>
+            <td><span class="tag-bad">Бюрократія</span> Черги, гарячі лінії, формальні відписки державної структури.</td>
             <td><span class="tag-good">Персональний експерт</span> Прямий мобільний контакт трейдера та енергетичного юриста.</td>
           </tr>
         </tbody>
@@ -445,13 +445,13 @@
   </footer>
 
   <!-- Modal Dialog -->
-  <dialog class="modal-dialog" id="leadDialog">
+  <dialog class="modal-dialog" id="leadDialog" aria-labelledby="modalTitle">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
-      <h3 id="modalTitle">Заявка на вихід з ПОН</h3>
-      <button onclick="closeModal()" style="background:none; border:none; font-size:22px; cursor:pointer;">✕</button>
+      <h3 id="modalTitle">Запит на супровід виходу з ПОН</h3>
+      <button type="button" class="modal-close-btn modal-close" onclick="closeModal()" aria-label="Закрити вікно" style="background:none; border:none; font-size:22px; cursor:pointer; width:36px; height:36px;">✕</button>
     </div>
     <p style="font-size: 13.5px; color: var(--neutral-600); margin-bottom: 18px;">
-      Введіть дані вашого підприємства. Трейдер негайно розпочне процедуру переведення з ПОН.
+      Введіть дані вашого підприємства. Трейдер та енергетичний юрист зв'яжуться з вами для аудиту ситуації та супроводу виходу з ПОН.
     </p>
     <form onsubmit="handleForm(event)">
       <div class="form-group">
@@ -464,10 +464,10 @@
       </div>
       <div class="form-group">
         <label class="form-label">Контактний телефон:</label>
-        <input type="tel" class="form-ctrl" placeholder="+38 (0__) ___-__-__" required>
+        <input type="tel" class="form-ctrl" placeholder="+38 (0__) ___-__-__" pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" required>
       </div>
       <button type="submit" class="btn btn-lime" style="width: 100%; margin-top: 10px;">
-        Терміново зв'язатися з трейдером
+        Отримати супровід трейдера
       </button>
     </form>
   </dialog>
@@ -488,8 +488,12 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeModal();
     });
     function handleForm(e) {
+      if (typeof window.teHandleLeadSubmit === 'function') {
+        return window.teHandleLeadSubmit(e, {
+          successMessage: 'Дякуємо! Запит на супровід виходу з ПОН передано трейдеру та юристу. Ми зв’яжемося з вами найближчим часом.'
+        });
+      }
       e.preventDefault();
-      alert('Дякуємо! Екстрена заявка на вихід з ПОН передана трейдеру. Ми зв\'яжемося з вами протягом декількох хвилин.');
       closeModal();
     }
   </script>

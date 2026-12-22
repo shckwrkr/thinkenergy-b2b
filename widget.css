@@ -33,7 +33,7 @@
   --te-shadow-glow: 0 0 0 4px rgba(158, 193, 28, 0.35);
   --te-radius-card: 18px;
   --te-radius-pill: 9999px;
-  --te-z-index: 99999;
+  --te-z-index: 9000;
 }
 
 /* Floating Container */
@@ -537,11 +537,25 @@
 }
 
 /* Mobile Responsiveness */
-@media (max-width: 480px) {
+@media (max-width: 767px) {
   .te-widget-root {
     bottom: 16px;
     right: 16px;
   }
+  .te-widget-fab {
+    width: 52px;
+    height: 52px;
+  }
+  .te-widget-pill {
+    bottom: 64px;
+    right: 0;
+    font-size: 11.5px;
+    padding: 6px 12px;
+    max-width: calc(100vw - 32px);
+  }
+}
+
+@media (max-width: 480px) {
   .te-widget-panel {
     position: fixed;
     bottom: 0;
@@ -551,9 +565,5 @@
     max-width: 100vw;
     border-radius: 20px 20px 0 0;
     max-height: 85vh;
-  }
-  .te-widget-pill {
-    bottom: 70px;
-    right: 0;
   }
 }

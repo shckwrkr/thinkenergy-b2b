@@ -2,6 +2,79 @@
    THINK ENERGY — NAVIGATION & HEADER ARCHITECTURE (Milestone 1)
    ============================================================ */
 
+/* Shared token fallbacks across all pages */
+:root {
+  --lime-300: #c8e35b;
+  --lime-600: #82a313;
+  --green-700: #166534;
+  --navy-200: #a8b6cd;
+}
+
+/* Prevent floating widget from obscuring footer bottom-right text */
+footer.footer {
+  padding-bottom: 92px !important;
+}
+
+/* Hide floating widget while mobile drawer is open */
+body.mobile-nav-open .te-widget-root {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* Unified non-blocking form feedback & toast */
+.te-form-error {
+  margin-top: 6px;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.te-form-success {
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+}
+.te-form-success strong {
+  display: block;
+  font-size: 16px;
+  margin-bottom: 6px;
+  color: #0c1b33;
+}
+.te-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(16px);
+  background: #0c1b33;
+  color: #f7f9f9;
+  border: 1px solid #9ec11c;
+  padding: 12px 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 600;
+  box-shadow: 0 14px 32px rgba(8, 17, 32, 0.35);
+  z-index: 100600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  max-width: calc(100vw - 32px);
+  text-align: center;
+}
+.te-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
 /* Base Header & Actions Layout */
 .header {
   position: sticky;
@@ -262,10 +335,8 @@
   width: 100%;
   height: 100vh;
   height: 100dvh;
-  background: rgba(8, 17, 32, 0.98);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  z-index: 10000;
+  background: #081120;
+  z-index: 100500;
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
   display: flex;

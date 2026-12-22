@@ -36,7 +36,7 @@
       'Ціна газу на місяць',
       'Тариф на електроенергію',
       'Графік оплати 33/33/34',
-      'Терміновий перехід з ПОН'
+      'Супровід виходу з ПОН'
     ],
     autoShowPillMs: 3500
   };
@@ -357,11 +357,16 @@
     }
 
     schedulePill() {
+      const pill = document.getElementById('tePill');
+      if (pill && window.innerWidth < 768) {
+        pill.style.display = 'none';
+        return;
+      }
       if (this.cfg.autoShowPillMs > 0) {
         setTimeout(() => {
-          const pill = document.getElementById('tePill');
-          if (pill && !this.isOpen) {
-            pill.style.display = 'flex';
+          const p = document.getElementById('tePill');
+          if (p && !this.isOpen && window.innerWidth >= 768) {
+            p.style.display = 'flex';
           }
         }, this.cfg.autoShowPillMs);
       }

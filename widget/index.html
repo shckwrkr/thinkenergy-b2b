@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Прототип віджета зв'язку (Telegram, Viber, WhatsApp) · Think Energy</title>
+  <meta name="description" content="Інтерактивний прототип мультиканального віджета для вибору месенджера зв'язку з енерготрейдерами Think Energy: Telegram, Viber, WhatsApp, телефон.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Montserrat:ital,wght@0,300..800;1,300..800&family=Rubik:ital,wght@0,300..900;1,300..900&display=swap" rel="stylesheet">
+  
+  <!-- Standalone Widget CSS -->
+  <link rel="stylesheet" href="../widget.css">
+
+  <style>
+    :root {
+      --navy-950: #060E1A;
+      --navy-900: #0C1B33;
+      --navy-800: #142747;
+      --navy-700: #1D3762;
+      --navy-600: #2C4D82;
+      --lime-500: #9EC11C;
+      --lime-400: #B2D924;
+      --lime-100: #EEF6D2;
+      --lime-50:  #F7FBEA;
+      --clay-500: #DD6E42;
+      --clay-600: #C2562D;
+      --neutral-0: #FFFFFF;
+      --neutral-50: #F7F9F9;
+      --neutral-100: #EFF2F3;
+      --neutral-200: #E1E6E8;
+      --neutral-400: #8C9CA3;
+      --neutral-600: #52636B;
+      --neutral-800: #232B2E;
+
+      --font-display: 'Rubik', sans-serif;
+      --font-body: 'Montserrat', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-body);
+      background: var(--neutral-50);
+      color: var(--neutral-800);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      padding-bottom: 80px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--navy-950);
+      color: #fff;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .topbar-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .topbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .topbar-nav {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .topbar-nav a {
+      color: var(--neutral-400);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 500;
+      transition: color 140ms ease;
+    }
+    .topbar-nav a:hover,
+    .topbar-nav a.active {
+      color: var(--lime-400);
+    }
+
+    /* Hero / Header */
+    .demo-hero {
+      background: linear-gradient(135deg, var(--navy-900) 0%, var(--navy-800) 100%);
+      color: #fff;
+      padding: 56px 0 44px;
+      border-bottom: 3px solid var(--lime-500);
+    }
+    .demo-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: rgba(158,193,28,0.18);
+      border: 1px solid var(--lime-500);
+      color: var(--lime-400);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 16px;
+    }
+    .demo-title {
+      font-family: var(--font-display);
+      font-size: 34px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+    .demo-lead {
+      font-size: 16px;
+      color: #c7d2e0;
+      max-width: 760px;
+    }
+
+    /* Showcase Layout */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      margin-top: 36px;
+    }
+    @media (max-width: 900px) {
+      .showcase-grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--neutral-0);
+      border-radius: 16px;
+      border: 1px solid var(--neutral-200);
+      box-shadow: 0 4px 16px rgba(12,27,51,0.05);
+      padding: 24px;
+    }
+
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-subtitle {
+      font-size: 13.5px;
+      color: var(--neutral-600);
+      margin-bottom: 20px;
+    }
+
+    /* Channel Preview Buttons */
+    .channel-demo-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 540px) {
+      .channel-demo-grid { grid-template-columns: 1fr; }
+    }
+
+    .channel-demo-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--neutral-200);
+      background: var(--neutral-50);
+      text-decoration: none;
+      color: var(--navy-900);
+      font-weight: 700;
+      font-size: 14px;
+      transition: all 160ms cubic-bezier(0.2, 0.8, 0.4, 1);
+      cursor: pointer;
+    }
+    .channel-demo-btn:hover {
+      background: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(12, 27, 51, 0.08);
+    }
+    .btn-tg:hover { border-color: #229ED9; color: #229ED9; }
+    .btn-vb:hover { border-color: #7360F2; color: #7360F2; }
+    .btn-wa:hover { border-color: #25D366; color: #25D366; }
+    .btn-ph:hover { border-color: var(--navy-900); color: var(--navy-900); }
+
+    .channel-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .icon-tg { background: #229ED9; }
+    .icon-vb { background: #7360F2; }
+    .icon-wa { background: #25D366; }
+    .icon-ph { background: var(--navy-900); }
+
+    /* Interactive Simulator */
+    .sim-group {
+      margin-bottom: 18px;
+    }
+    .sim-label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin-bottom: 6px;
+      display: block;
+    }
+    .sim-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--neutral-200);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .sim-input:focus {
+      outline: none;
+      border-color: var(--navy-900);
+      box-shadow: 0 0 0 3px rgba(12,27,51,0.08);
+    }
+
+    .chips-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .chip {
+      padding: 4px 10px;
+      background: var(--neutral-100);
+      border: 1px solid var(--neutral-200);
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--navy-800);
+      cursor: pointer;
+      transition: all 120ms;
+    }
+    .chip:hover, .chip.active {
+      background: var(--navy-900);
+      color: #fff;
+      border-color: var(--navy-900);
+    }
+
+    .url-output {
+      background: var(--navy-950);
+      color: var(--lime-400);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 12px;
+      border-radius: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+      margin-top: 10px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    /* Action Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 140ms ease;
+      border: none;
+    }
+    .btn-lime {
+      background: var(--lime-500);
+      color: var(--navy-950);
+    }
+    .btn-lime:hover {
+      background: var(--lime-400);
+      transform: translateY(-1px);
+    }
+    .btn-navy {
+      background: var(--navy-900);
+      color: #fff;
+    }
+    .btn-navy:hover {
+      background: var(--navy-800);
+    }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--neutral-200);
+      color: var(--navy-900);
+    }
+    .btn-outline:hover {
+      background: var(--neutral-100);
+    }
+
+    /* Code block */
+    .code-box {
+      background: var(--navy-950);
+      color: #E2E8F0;
+      padding: 16px;
+      border-radius: 10px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      position: relative;
+      margin-top: 12px;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+    .callout {
+      background: var(--lime-50);
+      border-left: 4px solid var(--lime-500);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-top: 20px;
+      font-size: 13.5px;
+      color: var(--navy-900);
+    }
+  </style>
+  <link rel="stylesheet" href="../nav.css">
+</head>
+<body>
+
+  <!-- Top Navigation -->
+    <header class="header">
+    <div class="container header-inner">
+      <a href="../index.html" class="brand-logo-link" aria-label="Think Energy Головна">
+        <img src="../assets/logo/think-energy-full.svg" alt="СІНК ЕНЕРДЖІ" class="brand-logo-img">
+      </a>
+
+      <nav class="nav" aria-label="Основна навігація">
+        <a href="../natural-gas/index.html" class="nav-link">Природний газ</a>
+        <a href="../electrical-energy/index.html" class="nav-link">Електроенергія</a>
+        <a href="../last-resort-supplier/index.html" class="nav-link">ПОН</a>
+        <a href="../calculator/index.html" class="nav-link">Калькулятор</a>
+        <a href="../documents/index.html" class="nav-link">Документи</a>
+        <a href="../about-us/index.html" class="nav-link">Про нас</a>
+        <a href="../contacts/index.html" class="nav-link">Контакти</a>
+        <a href="../knowledge/index.html" class="nav-link">База знань</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="tel:+380778888098" class="phone-pill" title="Пряма лінія трейдера">
+          <span class="phone-icon">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span>+38 077 888 80 98</span>
+        </a>
+        <button class="mobile-nav-toggle" id="mobileNavToggle" aria-label="Відкрити меню" aria-expanded="false" aria-controls="mobileNavDrawer">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <nav class="mobile-nav-drawer" id="mobileNavDrawer" aria-hidden="true" aria-label="Мобільне меню">
+      <div class="mobile-nav-header">
+        <a href="../index.html" class="mobile-nav-brand" aria-label="Think Energy">
+          <img src="../assets/logo/think-energy-white.svg" alt="Think Energy" class="mobile-nav-logo-img">
+        </a>
+        <button class="mobile-nav-close" id="mobileNavClose" aria-label="Закрити меню">&times;</button>
+      </div>
+      <div class="mobile-nav-content">
+        <div class="mobile-nav-links">
+          <a href="../natural-gas/index.html" class="mobile-nav-link">
+            <span>Природний газ</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../electrical-energy/index.html" class="mobile-nav-link">
+            <span>Електроенергія</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../last-resort-supplier/index.html" class="mobile-nav-link">
+            <span>ПОН</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../calculator/index.html" class="mobile-nav-link">
+            <span>Калькулятор</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../documents/index.html" class="mobile-nav-link">
+            <span>Документи</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../about-us/index.html" class="mobile-nav-link">
+            <span>Про нас</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../contacts/index.html" class="mobile-nav-link">
+            <span>Контакти</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+          <a href="../knowledge/index.html" class="mobile-nav-link">
+            <span>База знань</span>
+            <span class="mobile-nav-arrow">→</span>
+          </a>
+        </div>
+        <div class="mobile-nav-footer">
+          <a href="tel:+380778888098" class="mobile-nav-phone phone-pill">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+            <span>+38 077 888 80 98</span>
+          </a>
+          <button type="button" class="btn btn-lime mobile-nav-cta" onclick="if(typeof openModal==='function'){openModal('Консультація енерготрейдера');}else{window.location.href='../contacts/index.html';}">
+            Отримати консультацію
+          </button>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero -->
+  <section class="demo-hero">
+    <div class="container">
+      <div class="demo-tag">B2B Комунікаційний інструмент</div>
+      <h1 class="demo-title">Мультиканальний віджет зв'язку з енерготрейдером</h1>
+      <p class="demo-lead">
+        Інтерактивний віджет для швидкого вибору каналу зв'язку: <strong>Telegram</strong>, <strong>Viber</strong>, <strong>WhatsApp</strong> та прямої телефонної лінії. Зверніть увагу на плаваючу кнопку (FAB) у правому нижньому кутку екрана.
+      </p>
+    </div>
+  </section>
+
+  <!-- Content Grid -->
+  <main class="container" style="margin-top: 32px;">
+    
+    <div class="showcase-grid">
+
+      <!-- Column 1: Interactive Channels & Deep Linking -->
+      <section class="card">
+        <h2 class="card-title">1. Прямий вибір каналу зв'язку</h2>
+        <p class="card-subtitle">
+          Кожен канал має прямий перехід та формує персоналізований запит із темою та реквізитами:
+        </p>
+
+        <div class="channel-demo-grid">
+          
+          <!-- Telegram -->
+          <a href="https://t.me/Thinkenergy1" target="_blank" rel="noopener" class="channel-demo-btn btn-tg" id="btnDemoTg">
+            <div class="channel-icon icon-tg">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+            </div>
+            <div>
+              <div>Telegram</div>
+              <div style="font-size: 11px; font-weight: 500; color: var(--neutral-600);">@Thinkenergy1</div>
+            </div>
+          </a>
+
+          <!-- Viber -->
+          <a href="viber://chat?number=%2B380778888098" class="channel-demo-btn btn-vb" id="btnDemoVb">
+            <div class="channel-icon icon-vb">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M19.34 3.78C17.38 2.1 14.7 1.25 11.83 1.25c-.24 0-.48.01-.72.03C7.23 1.55 3.96 4.19 3.12 8.04c-.39 1.78-.29 3.58.29 5.25.15.42.33.82.55 1.21l-.73 2.65c-.17.62.39 1.18 1.01 1.01l2.67-.73c.48.27.99.5 1.52.68 1.07.36 2.22.54 3.38.54.24 0 .47-.01.71-.03 3.88-.27 7.15-2.91 7.99-6.76.88-4.04-.47-6.95-1.16-8.09zM15.8 14.18c-.28.47-.79.76-1.34.76-.23 0-.47-.05-.69-.14-1.78-.73-3.26-2.21-3.99-3.99-.18-.44-.13-.94.13-1.34.25-.39.69-.62 1.15-.62.24 0 .47.07.67.2l1.09.73c.35.23.51.67.39 1.07l-.23.77c.41.48.89.96 1.37 1.37l.77-.23c.4-.12.84.04 1.07.39l.73 1.09c.27.41.22.95-.12 1.33z"/></svg>
+            </div>
+            <div>
+              <div>Viber</div>
+              <div style="font-size: 11px; font-weight: 500; color: var(--neutral-600);">Бухгалтерія та рахунки</div>
+            </div>
+          </a>
+
+          <!-- WhatsApp -->
+          <a href="https://wa.me/380778888098" target="_blank" rel="noopener" class="channel-demo-btn btn-wa" id="btnDemoWa">
+            <div class="channel-icon icon-wa">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91C2.13 13.66 2.59 15.36 3.45 16.86L2.05 22L7.3 20.63C8.75 21.41 10.38 21.83 12.04 21.83C17.5 21.83 21.95 17.38 21.95 11.92C21.95 9.27 20.92 6.78 19.05 4.91C17.18 3.03 14.69 2 12.04 2M12.05 3.67C14.25 3.67 16.31 4.53 17.87 6.09C19.42 7.65 20.28 9.72 20.28 11.92C20.28 16.46 16.58 20.15 12.04 20.15C10.56 20.15 9.11 19.76 7.85 19.01L7.55 18.83L4.43 19.65L5.26 16.61L5.06 16.29C4.24 15 3.8 13.47 3.8 11.91C3.81 7.37 7.5 3.67 12.05 3.67M9.05 7.42C8.86 7.42 8.56 7.49 8.31 7.76C8.06 8.03 7.35 8.7 7.35 10.05C7.35 11.41 8.34 12.72 8.47 12.9C8.61 13.08 10.41 15.88 13.18 17.07C15.48 18.06 15.95 17.86 16.44 17.82C16.94 17.77 18.03 17.16 18.26 16.53C18.49 15.89 18.49 15.35 18.42 15.24C18.35 15.12 18.17 15.06 17.89 14.92C17.61 14.78 16.25 14.11 16 14.02C15.74 13.92 15.56 13.88 15.37 14.16C15.19 14.43 14.67 15.06 14.51 15.24C14.35 15.42 14.19 15.45 13.91 15.31C13.64 15.17 12.74 14.88 11.68 13.93C10.85 13.19 10.29 12.28 10.13 12C9.97 11.73 10.11 11.58 10.25 11.44C10.38 11.31 10.53 11.11 10.67 10.95C10.81 10.79 10.86 10.67 10.95 10.49C11.04 10.31 11 10.15 10.93 10.01C10.86 9.88 10.3 8.51 10.07 7.96C9.84 7.42 9.61 7.5 9.44 7.49C9.28 7.48 9.09 7.42 9.05 7.42Z"/></svg>
+            </div>
+            <div>
+              <div>WhatsApp</div>
+              <div style="font-size: 11px; font-weight: 500; color: var(--neutral-600);">Міжнародні контракти</div>
+            </div>
+          </a>
+
+          <!-- Direct Phone -->
+          <a href="tel:+380778888098" class="channel-demo-btn btn-ph">
+            <div class="channel-icon icon-ph">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
+            </div>
+            <div>
+              <div>Телефон трейдера</div>
+              <div style="font-size: 11px; font-weight: 500; color: var(--neutral-600);">+38 077 888 80 98</div>
+            </div>
+          </a>
+
+        </div>
+
+        <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px;">Симулятор попередньо сформованого запиту:</h3>
+        
+        <div class="sim-group">
+          <label class="sim-label">Оберіть тему звернення:</label>
+          <div class="chips-row" id="demoTopicChips">
+            <button type="button" class="chip active" onclick="setSimTopic('Ціна газу на місяць')">Ціна газу</button>
+            <button type="button" class="chip" onclick="setSimTopic('Тариф на електроенергію')">Тариф на світло</button>
+            <button type="button" class="chip" onclick="setSimTopic('Терміновий вихід з ПОН')">Вихід з ПОН</button>
+            <button type="button" class="chip" onclick="setSimTopic('Графік оплати 33/33/34')">Подекадна оплата</button>
+          </div>
+        </div>
+
+        <div class="sim-group">
+          <label class="sim-label" for="simCompany">Компанія / ЄДРПОУ / Телефон:</label>
+          <input type="text" id="simCompany" class="sim-input" value="ТОВ «Харківський Агрохолдинг»" oninput="updateSimLinks()">
+        </div>
+
+        <div style="margin-top: 14px;">
+          <div style="font-size: 12px; font-weight: 700; color: var(--navy-900);">Сформоване Deep-Link посилання для Telegram:</div>
+          <div class="url-output" id="outputTgUrl">https://t.me/Thinkenergy1?text=...</div>
+        </div>
+
+        <div class="callout">
+          <strong>Перевага для конверсії:</strong> Клієнту не потрібно нічого писати вручну — при переході в обраний месенджер (Telegram, Viber або WhatsApp) у нього вже відкрито діалог з черговим трейдером і готовий текст запиту.
+        </div>
+      </section>
+
+      <!-- Column 2: Widget Controls & Embedding -->
+      <section class="card">
+        <h2 class="card-title">2. Управління станами та інтеграція</h2>
+        <p class="card-subtitle">
+          Тестуйте відкриття та поведінку віджета у режимі реального часу:
+        </p>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 24px;">
+          <button type="button" class="btn btn-lime" onclick="window.ThinkEnergyWidgetInstance.toggle()">
+            Відкрити / Закрити віджет
+          </button>
+          <button type="button" class="btn btn-outline" onclick="triggerPill()">
+            Показати сповіщення (Pill)
+          </button>
+          <button type="button" class="btn btn-navy" onclick="toggleTraderStatus()">
+            Змінити статус трейдера
+          </button>
+        </div>
+
+        <h3 style="font-size: 16px; font-weight: 700; margin-bottom: 8px;">Код для підключення на будь-яку сторінку сайту:</h3>
+        <p style="font-size: 13px; color: var(--neutral-600); margin-bottom: 8px;">
+          Достатньо додати 2 рядки перед закриваючим тегом <code>&lt;/body&gt;</code>:
+        </p>
+
+        <div class="code-box">
+          <button type="button" class="copy-btn" onclick="copyEmbedCode(this)">Скопіювати</button>
+          <pre id="embedCode">&lt;!-- Think Energy Multi-Channel Widget --&gt;
+&lt;link rel="stylesheet" href="widget.css"&gt;
+&lt;script src="widget.js"&gt;&lt;/script&gt;</pre>
+        </div>
+
+        <h3 style="font-size: 16px; font-weight: 700; margin: 24px 0 8px;">Можливості конфігурації через JavaScript:</h3>
+        <p style="font-size: 13px; color: var(--neutral-600); margin-bottom: 8px;">
+          Ви можете перевизначити контакти чи налаштування при ініціалізації:
+        </p>
+
+        <div class="code-box">
+          <pre>new ThinkEnergyWidget({
+  telegramUsername: 'Thinkenergy1',
+  viberNumber: '+380778888098',
+  whatsappNumber: '380778888098',
+  phoneFormatted: '+38 077 888 80 98',
+  traderStatus: 'В мережі • відповідь за 3 хв'
+});</pre>
+        </div>
+
+        <div style="margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--neutral-200); font-size: 13px; color: var(--neutral-600);">
+          <strong>Доступність:</strong> Віджет підтримує закриття клавішею <code>Escape</code>, коректні атрибути <code>aria-expanded</code>, <code>role="dialog"</code> та оптимізований під мобільні екрани з тач-інтерфейсом.
+        </div>
+      </section>
+
+    </div>
+
+  </main>
+
+  <!-- Script for Testbench Interactivity -->
+  <script>
+    let simTopic = 'Ціна газу на місяць';
+
+    function setSimTopic(topic) {
+      simTopic = topic;
+      const chips = document.querySelectorAll('#demoTopicChips .chip');
+      chips.forEach(c => {
+        if (c.textContent.trim().includes(topic) || topic.includes(c.textContent.trim())) {
+          c.classList.add('active');
+        } else {
+          c.classList.remove('active');
+        }
+      });
+      updateSimLinks();
+    }
+
+    function updateSimLinks() {
+      const comp = document.getElementById('simCompany').value.trim();
+      let text = `Добрий день! Цікавить: ${simTopic}.`;
+      if (comp) text += ` Контакт/Компанія: ${comp}.`;
+      
+      const enc = encodeURIComponent(text);
+      const tgUrl = `https://t.me/Thinkenergy1?text=${enc}`;
+      const waUrl = `https://wa.me/380778888098?text=${enc}`;
+      const vbUrl = `viber://chat?number=%2B380778888098`;
+
+      document.getElementById('outputTgUrl').textContent = tgUrl;
+      document.getElementById('btnDemoTg').href = tgUrl;
+      document.getElementById('btnDemoWa').href = waUrl;
+      document.getElementById('btnDemoVb').href = vbUrl;
+    }
+
+    function triggerPill() {
+      const pill = document.getElementById('tePill');
+      if (pill) {
+        pill.style.display = 'flex';
+      }
+    }
+
+    let statusState = 0;
+    const statuses = [
+      'В мережі • відповідь за 3–5 хв',
+      'Торги на біржі УЕБ (до 16:00)',
+      'Черговий трейдер приймає заявки'
+    ];
+    function toggleTraderStatus() {
+      statusState = (statusState + 1) % statuses.length;
+      const statusEl = document.querySelector('.te-trader-status');
+      if (statusEl) {
+        statusEl.textContent = statuses[statusState];
+      }
+    }
+
+    function copyEmbedCode(btn) {
+      const text = document.getElementById('embedCode').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        const orig = btn.textContent;
+        btn.textContent = 'Скопійовано!';
+        btn.style.background = 'var(--lime-500)';
+        btn.style.color = '#000';
+        setTimeout(() => {
+          btn.textContent = orig;
+          btn.style.background = '';
+          btn.style.color = '';
+        }, 1800);
+      });
+    }
+
+    // Init links
+    updateSimLinks();
+  </script>
+
+  <!-- Standalone Widget Script -->
+  <script src="../widget.js"></script>
+
+  <script src="../nav.js" defer></script>
+  <!-- Footer -->
+  <footer class="footer" style="background: var(--navy-900); color: var(--navy-200); padding: 32px 0; text-align: center; font-size: 13px; margin-top: 60px;">
+    <div class="container">
+      <p>© 2024–2026 ТОВ «СІНК ЕНЕРДЖІ» · ЄДРПОУ 45111501 · Харків, вул. Гоголя, 11 · <a href="../knowledge/index.html" style="color: var(--lime-400);">База знань</a></p>
+    </div>
+  </footer>
+</body>
+</html>

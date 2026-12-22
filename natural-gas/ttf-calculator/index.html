@@ -329,12 +329,11 @@
           <input type="number" id="ttfInput" class="form-input" value="38.50" step="0.5" min="5" max="250">
           <input type="range" id="ttfRange" class="form-range" value="38.5" min="10" max="120" step="0.5" style="margin-top: 10px;">
           <div class="presets-row">
-            <span style="font-size: 11.5px; color: var(--neutral-600); align-self: center;">Пресет:</span>
-            <button class="preset-btn" onclick="setTtf(32.0)">32 € (Літо)</button>
-            <button class="preset-btn active" onclick="setTtf(38.5)">38.5 € (Поточна)</button>
-            <button class="preset-btn" onclick="setTtf(45.0)">45 € (Зима)</button>
-            <button class="preset-btn" onclick="setTtf(60.0)">60 € (Піковий попит)</button>
-            <button class="preset-btn" onclick="setTtf(90.0)">90 € (Криза)</button>
+            <button type="button" class="preset-btn" onclick="setTtf(32.0, this)">32 € · Літо</button>
+            <button type="button" class="preset-btn active" onclick="setTtf(38.5, this)">38.5 € · База</button>
+            <button type="button" class="preset-btn" onclick="setTtf(45.0, this)">45 € · Зима</button>
+            <button type="button" class="preset-btn" onclick="setTtf(60.0, this)">60 € · Пік</button>
+            <button type="button" class="preset-btn" onclick="setTtf(90.0, this)">90 € · Криза</button>
           </div>
         </div>
 
@@ -579,14 +578,14 @@
         <div class="faq-item">
           <div class="faq-q">Чому в Європі ціна в МВт·год, а в Україні в кубометрах?</div>
           <div class="faq-a">
-            В Європі природний газ розглядається як енергетичний ресурс, тому торгується за теплотворну здатність в енергетичних одиницях (МВт·год або ГДж). В Україні законодавчо також впроваджено облік в енергії, проте комерційні розрахунки підприємств традиційно базуються на об'ємі ($1\,000\text{ м}^3$) з прив'язкою до фактичної калорійності за маршрутом постачання.
+            В Європі природний газ розглядається як енергетичний ресурс, тому торгується за теплотворну здатність в енергетичних одиницях (МВт·год або ГДж). В Україні законодавчо також впроваджено облік в енергії, проте комерційні розрахунки підприємств традиційно базуються на об'ємі (1 000 м³) з прив'язкою до фактичної калорійності за маршрутом постачання.
           </div>
         </div>
 
         <div class="faq-item">
           <div class="faq-q">Що вигідніше: імпорт за формулою TTF+ чи газ з Української біржі (УЕБ)?</div>
           <div class="faq-a">
-            Це залежить від сезону та балансу попиту і пропозиції. У теплий період року внутрішній український газ видобутку на УЕБ часто торгується з дисконтом до імпортного паритету на $1\,000\text{--}3\,000\text{ ₴}$. Взимку при зростанні попиту ціни вирівнюються. Трейдери Think Energy допомагають обрати найвигідніший варіант у конкретний місяць.
+            Це залежить від сезону та балансу попиту і пропозиції. У теплий період року внутрішній український газ видобутку на УЕБ часто торгується з дисконтом до імпортного паритету на 1 000–3 000 ₴. Взимку при зростанні попиту ціни вирівнюються. Трейдери Think Energy допомагають обрати найвигідніший варіант у конкретний місяць.
           </div>
         </div>
 
@@ -644,10 +643,10 @@
   </footer>
 
   <!-- Modal Dialog -->
-  <dialog class="modal-dialog" id="leadDialog">
+  <dialog class="modal-dialog" id="leadDialog" aria-labelledby="modalTitle">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <h3 id="modalTitle">Запит на формульний розрахунок TTF+</h3>
-      <button onclick="closeModal()" style="background:none; border:none; font-size:22px; cursor:pointer;">✕</button>
+      <button type="button" class="modal-close-btn modal-close" onclick="closeModal()" aria-label="Закрити вікно" style="background:none; border:none; font-size:22px; cursor:pointer; width:36px; height:36px;">✕</button>
     </div>
     <p style="font-size: 13.5px; color: var(--neutral-600); margin-bottom: 18px;">
       Введіть контакти вашого підприємства. Трейдер підготує персональну пропозицію з фіксацією ціни або формульним індексом.
@@ -663,7 +662,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">Контактний телефон:</label>
-        <input type="tel" class="form-input" placeholder="+38 (0__) ___-__-__" required>
+        <input type="tel" class="form-input" placeholder="+38 (0__) ___-__-__" pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" required>
       </div>
       <button type="submit" class="btn btn-lime" style="width: 100%; margin-top: 10px;">
         Отримати індивідуальний розрахунок
@@ -710,10 +709,10 @@
     }
 
     function calculate() {
-      const ttfEur = parseFloat(ttfInput.value) || 0;
-      const eurRate = parseFloat(eurRateInput.value) || 45.0;
-      const gcv = parseFloat(gcvInput.value) || 10.55;
-      const volume = parseFloat(volumeInput.value) || 0;
+      const ttfEur = Math.max(0, parseFloat(ttfInput.value) || 0);
+      const eurRate = Math.max(0, parseFloat(eurRateInput.value) || 45.0);
+      const gcv = Math.max(0, parseFloat(gcvInput.value) || 10.55);
+      const volume = Math.max(0, parseFloat(volumeInput.value) || 0);
       const hasTransport = checkTransport.checked;
       const hasGts = checkGtsEntry.checked;
       const hasVat = checkVat.checked;
@@ -761,7 +760,7 @@
       if (spread < 0) {
         spreadTitle.textContent = 'Вигода відносно біржі УЕБ:';
         spreadTitle.style.color = 'var(--lime-400)';
-        spreadBody.textContent = 'При біржовій ціні УЕБ ' + formatNumber(REFERENCE_UEB_UAH) + ' ₴, імпорт за індексом TTF вигідніший на ' + formatNumber(Math.abs(spread)) + ' ₴ (' + spreadPercent + '%)!';
+        spreadBody.textContent = 'При біржовій ціні УЕБ ' + formatNumber(REFERENCE_UEB_UAH) + ' ₴ імпорт за індексом TTF вигідніший на ' + formatNumber(Math.abs(spread)) + ' ₴ (' + spreadPercent + '%).';
       } else {
         spreadTitle.textContent = 'Порівняння з біржею УЕБ:';
         spreadTitle.style.color = '#ff9b75';
@@ -785,11 +784,11 @@
     checkGtsEntry.addEventListener('change', calculate);
     checkVat.addEventListener('change', calculate);
 
-    function setTtf(val) {
+    function setTtf(val, btn) {
       ttfInput.value = val;
       ttfRange.value = val;
-      document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
-      event.target.classList.add('active');
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      if (btn && btn.classList) btn.classList.add('active');
       calculate();
     }
 
@@ -797,7 +796,7 @@
     const dialog = document.getElementById('leadDialog');
     function openModal(title) {
       if (title) document.getElementById('modalTitle').innerText = title;
-      document.getElementById('modalVolume').value = formatNumber(volumeInput.value) + ' м³ (TTF: ' + ttfInput.value + ' €)';
+      document.getElementById('modalVolume').value = formatNumber(Math.max(0, parseFloat(volumeInput.value) || 0)) + ' м³ (TTF: ' + ttfInput.value + ' €)';
       if (typeof dialog.showModal === 'function') dialog.showModal();
       else dialog.setAttribute('open', '');
     }
@@ -810,8 +809,12 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeModal();
     });
     function handleForm(e) {
+      if (typeof window.teHandleLeadSubmit === 'function') {
+        return window.teHandleLeadSubmit(e, {
+          successMessage: 'Дякуємо! Запит на розрахунок за формулою TTF+ передано трейдеру. Ми надішлемо індивідуальну пропозицію найближчим часом.'
+        });
+      }
       e.preventDefault();
-      alert('Дякуємо! Ваш запит на розрахунок за формулою TTF+ передано трейдеру. Ми надішлемо індивідуальну пропозицію найближчим часом.');
       closeModal();
     }
 

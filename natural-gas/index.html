@@ -541,10 +541,10 @@
   </footer>
 
   <!-- Modal Dialog -->
-  <dialog class="modal-dialog" id="leadDialog">
+  <dialog class="modal-dialog" id="leadDialog" aria-labelledby="modalTitle">
     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
       <h3 id="modalTitle">Замовити розрахунок тарифу</h3>
-      <button onclick="closeModal()" style="background:none; border:none; font-size:22px; cursor:pointer;">✕</button>
+      <button type="button" class="modal-close-btn modal-close" onclick="closeModal()" aria-label="Закрити вікно" style="background:none; border:none; font-size:22px; cursor:pointer; width:36px; height:36px;">✕</button>
     </div>
     <p style="font-size: 13.5px; color: var(--neutral-600); margin-bottom: 18px;">
       Залиште заявку. Закріплений газовий трейдер зв'яжеться з вами протягом 15 хвилин.
@@ -556,7 +556,7 @@
       </div>
       <div class="form-group">
         <label class="form-label">Контактний телефон:</label>
-        <input type="tel" class="form-ctrl" placeholder="+38 (0__) ___-__-__" required>
+        <input type="tel" class="form-ctrl" placeholder="+38 (0__) ___-__-__" pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" required>
       </div>
       <div class="form-group">
         <label class="form-label">Орієнтовний обсяг на місяць (тис. м³):</label>
@@ -584,8 +584,12 @@
       if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) closeModal();
     });
     function handleForm(e) {
+      if (typeof window.teHandleLeadSubmit === 'function') {
+        return window.teHandleLeadSubmit(e, {
+          successMessage: 'Дякуємо! Заявку на розрахунок газу прийнято. Трейдер зв’яжеться з вами протягом 15 хвилин.'
+        });
+      }
       e.preventDefault();
-      alert('Дякуємо! Заявку на розрахунок газу прийнято. Трейдер зв\'яжеться з вами протягом 15 хвилин.');
       closeModal();
     }
   </script>

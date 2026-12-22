@@ -400,7 +400,7 @@
           Заповніть форму, і провідний енерготрейдер зв'яжеться з вами протягом 15 хвилин у робочий час.
         </p>
 
-        <form onsubmit="event.preventDefault(); window.location.href='../dyakuiemo/index.html';">
+        <form onsubmit="if(window.teHandleLeadSubmit){return window.teHandleLeadSubmit(event, {redirectUrl:'../dyakuiemo/index.html'});} event.preventDefault(); window.location.href='../dyakuiemo/index.html';">
           <div class="form-field">
             <label for="cName">Ваше ім'я та посада</label>
             <input type="text" id="cName" placeholder="Олександр, головний енергетик">
@@ -413,7 +413,7 @@
 
           <div class="form-field">
             <label for="cPhone">Контактний телефон *</label>
-            <input type="tel" id="cPhone" required placeholder="+380 XX XXX XX XX">
+            <input type="tel" id="cPhone" required pattern="(\+?38)?[\s\-\(\)]*0\d{2}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}" placeholder="+380 XX XXX XX XX">
           </div>
 
           <div class="form-field">
@@ -427,7 +427,7 @@
               <option value="both">Природний газ та Електроенергія (комплекс)</option>
               <option value="gas">Тільки природний газ</option>
               <option value="power">Тільки електрична енергія</option>
-              <option value="pon">Терміновий перехід з ПОН</option>
+              <option value="pon">Супровід виходу з ПОН</option>
             </select>
           </div>
 
